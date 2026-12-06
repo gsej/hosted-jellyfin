@@ -1,0 +1,7 @@
+---
+# Where the compose stack lives on the container. Jellyfin's config volume is
+# mounted at {{ jellyfin_dir }}/config by Terraform.
+jellyfin_dir: /opt/jellyfin
+
+# Source of the stack files in this repo, relative to the playbook.
+jellyfin_src: "{{ playbook_dir }}/../app"

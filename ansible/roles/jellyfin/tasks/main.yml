@@ -1,0 +1,71 @@
+---
+# --- Docker install (official apt repo) -------------------------------------
+
+- name: Install prerequisite packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+    state: present
+    update_cache: true
+
+- name: Create apt keyring directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Add Docker GPG key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+- name: Add Docker apt repository
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc]
+      https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable
+    filename: docker
+    state: present
+
+- name: Install Docker Engine and the Compose plugin
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Ensure Docker is running and enabled
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+# --- Jellyfin stack ---------------------------------------------------------
+
+- name: Ensure the Jellyfin directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ jellyfin_dir }}"
+    - "{{ jellyfin_dir }}/config"
+    - "{{ jellyfin_dir }}/config/cache"
+    - /media
+
+- name: Copy the compose file
+  ansible.builtin.copy:
+    src: "{{ jellyfin_src }}/docker-compose.yaml"
+    dest: "{{ jellyfin_dir }}/docker-compose.yaml"
+    mode: "0644"
+  notify: Restart Jellyfin
+
+- name: Start Jellyfin with docker compose
+  community.docker.docker_compose_v2:
+    project_src: "{{ jellyfin_dir }}"
+    state: present

@@ -1,0 +1,29 @@
+services:
+  jellyfin:
+    container_name: jellyfin
+    # Pinned, so upgrades are deliberate commits.
+    image: jellyfin/jellyfin:10.11.11
+    restart: unless-stopped
+    # Host networking, so DLNA and client auto-discovery (UDP broadcasts) work.
+    # The web UI is on :8096.
+    network_mode: host
+    # Docker's default json-file log never rotates.
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    # Running inside an LXC: the container can't manage the host's AppArmor
+    # profiles, so skip applying docker-default to this container.
+    security_opt:
+      - apparmor=unconfined
+    volumes:
+      # Both on the LXC's config volume (/opt/jellyfin/config, in backups).
+      - /opt/jellyfin/config:/config
+      - /opt/jellyfin/config/cache:/cache
+      # The media volume. Read-only: Jellyfin only reads the library.
+      - /media:/media:ro
+    # The iGPU, passed into the LXC by infra/main.tf, for hardware transcoding.
+    # Turn it on in Dashboard → Playback → Transcoding.
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
