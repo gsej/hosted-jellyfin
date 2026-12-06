@@ -67,14 +67,8 @@ tick AV1, and expect 4K HDR tone-mapping to struggle.
 
 ## Copying media
 
-Over SSH as root with the deploy key, for example:
-
-```sh
-rsync -av --progress -e "ssh -i ansible/secrets/deploy_key" \
-  ~/Videos/Movies/ root@192.168.1.201:/media/movies/
-```
-
-Then scan the library in Jellyfin (Dashboard → Libraries → Scan All Libraries).
+See [add-media.md](add-media.md): folder layout, rsync and file-manager copying,
+scanning, and removing media.
 
 ## Root access
 
