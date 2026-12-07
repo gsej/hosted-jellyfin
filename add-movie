@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Copy one film into Jellyfin: add-movie "Blade Runner (1982).mkv"
+set -euo pipefail
+file="$1"
+name="$(basename "${file%.*}")"
+key="$(dirname "$(realpath "$0")")/ansible/secrets/deploy_key"
+ssh -i "$key" root@192.168.1.201 mkdir -p "\"/media/movies/$name\""
+rsync -av --partial --progress -e "ssh -i $key" "$file" "root@192.168.1.201:/media/movies/$name/"

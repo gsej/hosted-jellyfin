@@ -45,6 +45,19 @@ Jellyfin identifies titles from folder and file names, so name them like this:
 Libraries are created in Jellyfin's dashboard. Point a **Movies** library at
 `/media/movies` and a **Shows** library at `/media/tv`.
 
+## Quick way: one film
+
+`add-movie` copies a single video file into its own folder under
+`/media/movies`, named after the file:
+
+```sh
+./add-movie "$HOME/Videos/Blade Runner (1982).mkv"
+```
+
+This creates `/media/movies/Blade Runner (1982)/Blade Runner (1982).mkv`. Name
+the file `Title (Year)` first so Jellyfin matches it. If it's interrupted, run
+it again to carry on.
+
 ## Copying with rsync
 
 From the repo root. Create the top-level folders once:
