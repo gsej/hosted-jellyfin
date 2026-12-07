@@ -18,7 +18,7 @@ in `ansible/` installs Docker and deploys `app/docker-compose.yaml`. See
 - **Unprivileged** with the iGPU at mode `0666`. If hardware transcoding fails
   because of permissions, the fallback is a privileged container like Frigate
   (a rebuild: the config volume is kept only if it's detached first).
-- **Not public:** LAN only. Exposing it through `home-proxy` is a separate
+- **Not public:** LAN only. Exposing it through `hosted-caddy` is a separate
   decision; if it happens, update `ubiquiti-network/public-services.md`.
 - Running Terraform or Ansible against the host or container needs the user's
   go-ahead each time, even after a plan is approved.
