@@ -3,6 +3,8 @@
 set -euo pipefail
 file="$1"
 name="$(basename "${file%.*}")"
-key="$(dirname "$(realpath "$0")")/ansible/secrets/deploy_key"
-ssh -i "$key" root@192.168.1.201 mkdir -p "\"/media/movies/$name\""
-rsync -av --partial --progress -e "ssh -i $key" "$file" "root@192.168.1.201:/media/movies/$name/"
+# The public key selects the matching private key from KeePassXC's SSH agent
+# (which must be unlocked); IdentitiesOnly stops SSH offering every agent key.
+key="$(dirname "$(realpath "$0")")/ansible/secrets/deploy_key.pub"
+ssh -o IdentitiesOnly=yes -i "$key" root@192.168.1.201 mkdir -p "\"/media/movies/$name\""
+rsync -av --partial --progress -e "ssh -o IdentitiesOnly=yes -i $key" "$file" "root@192.168.1.201:/media/movies/$name/"

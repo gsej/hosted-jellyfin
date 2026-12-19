@@ -6,13 +6,15 @@ container, which Jellyfin sees as `/media` too.
 
 ## Before you start
 
-- **Deploy key:** the commands use `ansible/secrets/deploy_key` (gitignored).
-  If it's missing, restore it from Dashlane and `chmod 600` it. Run the commands
-  from the repo root.
+- **Deploy key:** the commands use the KeePassXC entry
+  `hosted-jellyfin.deploy-key` through its SSH agent, so KeePassXC must be
+  unlocked. `-i ansible/secrets/deploy_key.pub` picks the matching key from the
+  agent, and `IdentitiesOnly=yes` stops SSH offering every other agent key first.
+  Run the commands from the repo root.
 - **Free space:** the library volume is about 836 GB. Check what's left with:
 
   ```sh
-  ssh -i ansible/secrets/deploy_key root@192.168.1.201 df -h /media
+  ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub root@192.168.1.201 df -h /media
   ```
 
 - **Speed:** copying over WiFi is slow. For big batches, plug the laptop in with
@@ -63,20 +65,20 @@ it again to carry on.
 From the repo root. Create the top-level folders once:
 
 ```sh
-ssh -i ansible/secrets/deploy_key root@192.168.1.201 mkdir -p /media/movies /media/tv
+ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub root@192.168.1.201 mkdir -p /media/movies /media/tv
 ```
 
 One film (its folder and everything in it):
 
 ```sh
-rsync -av --partial --progress -e "ssh -i ansible/secrets/deploy_key" \
+rsync -av --partial --progress -e "ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub" \
   "$HOME/Videos/Movies/Blade Runner (1982)" root@192.168.1.201:/media/movies/
 ```
 
 A whole folder of films:
 
 ```sh
-rsync -av --partial --progress -e "ssh -i ansible/secrets/deploy_key" \
+rsync -av --partial --progress -e "ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub" \
   "$HOME/Videos/Movies/" root@192.168.1.201:/media/movies/
 ```
 
@@ -101,7 +103,8 @@ path to the repo):
 Host jellyfin
     HostName 192.168.1.201
     User root
-    IdentityFile ~/repos/hosted-jellyfin/ansible/secrets/deploy_key
+    IdentityFile ~/repos/hosted-jellyfin/ansible/secrets/deploy_key.pub
+    IdentitiesOnly yes
 ```
 
 Then open `sftp://jellyfin/media` in Dolphin or Nautilus. It also shortens the
@@ -121,8 +124,8 @@ right match by hand.
 Over SSH, then rescan the library:
 
 ```sh
-ssh -i ansible/secrets/deploy_key root@192.168.1.201 'rm -r "/media/movies/Blade Runner (1982)"'
-ssh -i ansible/secrets/deploy_key root@192.168.1.201 'mv "/media/tv/Expanse" "/media/tv/The Expanse (2015)"'
+ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub root@192.168.1.201 'rm -r "/media/movies/Blade Runner (1982)"'
+ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub root@192.168.1.201 'mv "/media/tv/Expanse" "/media/tv/The Expanse (2015)"'
 ```
 
 Or do it in the file manager over `sftp://jellyfin/media`.

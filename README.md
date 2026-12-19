@@ -35,9 +35,10 @@ Unprivileged, with `nesting` and `keyctl` for Docker. Feature flags need
 - `~/.config/homelab/secrets.env` exports `TF_VAR_proxmox_camect_password`,
   pvecamect's `root@pam` password (master copy in Dashlane). The wrappers pass
   it to Terraform as `TF_VAR_proxmox_password`.
-- The deploy key at `ansible/secrets/deploy_key` (gitignored; master copy in
-  Dashlane, mode 600). `deploy_key.pub` is committed and put into the
-  container's root account.
+- KeePassXC unlocked, with the deploy key as the entry `hosted-jellyfin.deploy-key`
+  (attach the private key, then select it on the entry's **SSH Agent** tab; check
+  with `ssh-add -l`, `hosted-jellyfin-lxc`). `ansible/secrets/deploy_key.pub` is
+  committed and put into the container's root account.
 - `ansible-galaxy collection install -r ansible/requirements.yml`.
 
 ## Deploying
@@ -71,5 +72,6 @@ scanning, and removing media.
 
 ## Root access
 
-The container has no usable root password. Use the deploy key over SSH, or
-`pct enter 200` from pvecamect's shell.
+The container has no usable root password. Use the deploy key over SSH
+(`ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub root@192.168.1.201`,
+with KeePassXC unlocked), or `pct enter 200` from pvecamect's shell.
