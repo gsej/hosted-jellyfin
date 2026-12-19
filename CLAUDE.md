@@ -2,8 +2,8 @@
 
 Jellyfin in LXC 200 (`192.168.1.201`) on `pvecamect`, following the
 `hosted-frigate` pattern: Terraform in `infra/` creates the container, Ansible
-in `ansible/` installs Docker and deploys `app/docker-compose.yaml`. See
-`README.md` for the details.
+in `ansible/` installs Docker and deploys `app/docker-compose.yaml` (run it with
+`./deploy.sh`). See `README.md` for the details.
 
 - **Host:** `pvecamect` is the second Proxmox node (standalone, not clustered
   with `pvem900`). Host-level config is in the `proxmox` repo; nothing

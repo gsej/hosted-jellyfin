@@ -11,7 +11,7 @@ LAN only: `http://192.168.1.201:8096`.
 | Path | What |
 |---|---|
 | `infra/` | Terraform (bpg/proxmox): the LXC. Wrappers `plan-camect.sh` / `apply-camect.sh` use the `camect` workspace |
-| `ansible/` | Installs Docker and deploys `app/` to the container |
+| `ansible/` | Installs Docker and deploys `app/` to the container; run with `./deploy.sh` |
 | `app/docker-compose.yaml` | The Jellyfin stack, image pinned |
 
 ## The container
@@ -45,13 +45,12 @@ Unprivileged, with `nesting` and `keyctl` for Docker. Feature flags need
 ```sh
 infra/plan-camect.sh
 infra/apply-camect.sh
-cd ansible
-ansible-playbook -i camect-inventory.ini site.yml --check --diff
-ansible-playbook -i camect-inventory.ini site.yml
+./deploy.sh --check --diff   # dry run
+./deploy.sh                  # runs the Ansible playbook against the container
 ```
 
 Upgrading Jellyfin: change the image tag in `app/docker-compose.yaml`, commit,
-and rerun the playbook.
+and rerun `./deploy.sh`.
 
 ## First run
 
