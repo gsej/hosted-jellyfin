@@ -4,19 +4,14 @@
 # Extra args pass through, e.g. ./plan-camect.sh -destroy
 set -euo pipefail
 cd "$(dirname "$0")"
-# Proxmox root@pam passwords live outside the repo; the master copy is in Dashlane.
-SECRETS_FILE="$HOME/.config/homelab/secrets.env"
-if [[ ! -r "$SECRETS_FILE" ]]; then
-  echo "Missing $SECRETS_FILE (it must export TF_VAR_proxmox_camect_password)" >&2
-  exit 1
-fi
-source "$SECRETS_FILE"
-if [[ -z "${TF_VAR_proxmox_camect_password:-}" ]]; then
-  echo "$SECRETS_FILE doesn't set TF_VAR_proxmox_camect_password (pvecamect's root password)" >&2
+# pvecamect's Proxmox root@pam password comes from KeePassXC (Secret Service);
+# it must be unlocked.
+if ! TF_VAR_proxmox_password="$(secret-tool lookup Title proxmox-camect.root.password)" || [[ -z "$TF_VAR_proxmox_password" ]]; then
+  echo "Couldn't read proxmox-camect.root.password from KeePassXC: is it unlocked, and is the entry in the homelab group?" >&2
   exit 1
 fi
 # Every repo's Terraform reads the password as proxmox_password.
-export TF_VAR_proxmox_password="$TF_VAR_proxmox_camect_password"
+export TF_VAR_proxmox_password
 terraform workspace select camect >/dev/null 2>&1 || terraform workspace new camect
 terraform plan \
   -var-file=camect-terraform.tfvars \

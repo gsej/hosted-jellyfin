@@ -1,7 +1,7 @@
 # pvecamect (the old Camect AK1) environment — NON-SECRET config. Committed.
-# The Proxmox password comes from ~/.config/homelab/secrets.env
-# (TF_VAR_proxmox_camect_password). Use the wrappers, ./plan-camect.sh and
-# ./apply-camect.sh, which load it and select the `camect` workspace.
+# The Proxmox password comes from KeePassXC (proxmox-camect.root.password). Use
+# the wrappers, ./plan-camect.sh and ./apply-camect.sh, which read it and select
+# the `camect` workspace.
 
 # --- Proxmox connection ---
 proxmox_endpoint = "https://192.168.1.200:8006/"

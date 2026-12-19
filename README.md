@@ -32,9 +32,10 @@ Unprivileged, with `nesting` and `keyctl` for Docker. Feature flags need
 
 ## Prerequisites
 
-- `~/.config/homelab/secrets.env` exports `TF_VAR_proxmox_camect_password`,
-  pvecamect's `root@pam` password (master copy in Dashlane). The wrappers pass
-  it to Terraform as `TF_VAR_proxmox_password`.
+- KeePassXC unlocked, with pvecamect's `root@pam` password as the entry
+  `proxmox-camect.root.password`. The wrappers read it and pass it to Terraform
+  as `TF_VAR_proxmox_password`. On a new machine, add it with
+  `secret-tool store --label=proxmox-camect.root.password Title proxmox-camect.root.password`.
 - KeePassXC unlocked, with the deploy key as the entry `hosted-jellyfin.deploy-key`
   (attach the private key, then select it on the entry's **SSH Agent** tab; check
   with `ssh-add -l`, `hosted-jellyfin-lxc`). `ansible/secrets/deploy_key.pub` is

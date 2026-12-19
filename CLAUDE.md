@@ -10,9 +10,9 @@ in `ansible/` installs Docker and deploys `app/docker-compose.yaml` (run it with
   host-wide belongs here.
 - **Environment name:** `camect` (Terraform workspace, `camect-terraform.tfvars`,
   `camect-inventory.ini`, `plan-camect.sh` / `apply-camect.sh`).
-- **Password:** the wrappers export `TF_VAR_proxmox_camect_password` from
-  `~/.config/homelab/secrets.env` as `TF_VAR_proxmox_password`. Never print
-  that file.
+- **Password:** the wrappers read pvecamect's `root@pam` password from the
+  KeePassXC entry `proxmox-camect.root.password` and export it as
+  `TF_VAR_proxmox_password`. Never print secret values.
 - **RAM is the constraint:** pvecamect has ~3.7 GiB in total; the container
   gets 2 GiB.
 - **Unprivileged** with the iGPU at mode `0666`. If hardware transcoding fails
