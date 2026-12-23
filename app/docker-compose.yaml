@@ -21,8 +21,9 @@ services:
       # Both on the LXC's config volume (/opt/jellyfin/config, in backups).
       - /opt/jellyfin/config:/config
       - /opt/jellyfin/config/cache:/cache
-      # The media volume. Read-only: Jellyfin only reads the library.
-      - /media:/media:ro
+      # The media volume. Writable, so films and episodes can be deleted from
+      # the web UI.
+      - /media:/media
     # The iGPU, passed into the LXC by infra/main.tf, for hardware transcoding.
     # Turn it on in Dashboard → Playback → Transcoding.
     devices:

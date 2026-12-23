@@ -60,6 +60,19 @@ This creates `/media/movies/Blade Runner (1982)/Blade Runner (1982).mkv`. Name
 the file `Title (Year)` first so Jellyfin matches it. If it's interrupted, run
 it again to carry on.
 
+## Quick way: TV episodes
+
+`add-episodes` copies one or more episodes of a show into season folders under
+`/media/tv`. Give it the show's folder name, then the files:
+
+```sh
+./add-episodes "The Expanse (2015)" "$HOME/Videos/The Expanse S01E01.mkv" "$HOME/Videos/The Expanse S01E02.mkv"
+```
+
+This creates `/media/tv/The Expanse (2015)/Season 01/` with both files in it.
+The season comes from the `SxxEyy` in each file name; if any file has none,
+nothing is copied. If it's interrupted, run it again to carry on.
+
 ## Copying with rsync
 
 From the repo root. Create the top-level folders once:
@@ -121,7 +134,11 @@ right match by hand.
 
 ## Removing or renaming
 
-Over SSH, then rescan the library:
+To delete something, open it in Jellyfin → ⋮ → **Delete Media**. This removes
+the file itself, for good. The option only appears for users allowed to delete:
+Dashboard → Users → the user → **Allow media deletion from**.
+
+To rename, or to delete without the UI, use SSH, then rescan the library:
 
 ```sh
 ssh -o IdentitiesOnly=yes -i ansible/secrets/deploy_key.pub root@192.168.1.201 'rm -r "/media/movies/Blade Runner (1982)"'
@@ -135,7 +152,8 @@ Or do it in the file manager over `sftp://jellyfin/media`.
 - **`/media` is not backed up.** The volume is left out of vzdump
   (`backup = false` in `infra/main.tf`), so keep the originals somewhere else.
   Jellyfin's own config and metadata (`/opt/jellyfin/config`) are included.
-- **Jellyfin can't change your files:** it mounts `/media` read-only (see
-  `app/docker-compose.yaml`).
+- **Deleting in Jellyfin is permanent:** `/media` is mounted writable (see
+  `app/docker-compose.yaml`), and there's no recycle bin or backup.
 - **Ownership:** copied files belong to root in the container. That's fine,
-  because Jellyfin runs as root in its Docker container and only reads them.
+  because Jellyfin runs as root in its Docker container, so it can read and
+  delete them.

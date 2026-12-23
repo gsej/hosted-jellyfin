@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Copy episodes of one show into Jellyfin, into a folder per season:
+#   add-episodes "The Expanse (2015)" "The Expanse S01E01.mkv" "The Expanse S01E02.mkv"
+# Each file name must contain SxxEyy, which gives the season.
+set -euo pipefail
+
+if [[ $# -lt 2 || -z "$1" || "$1" == */* ]]; then
+  echo "Usage: $(basename "$0") \"Show Name (Year)\" FILE..." >&2
+  exit 1
+fi
+show="$1"
+shift
+
+# Check every file before copying anything.
+seasons=()
+for file in "$@"; do
+  if [[ ! -f "$file" ]]; then
+    echo "Not a file: $file" >&2
+    exit 1
+  fi
+  if [[ ! "$(basename "$file")" =~ [Ss]([0-9]{1,2})[Ee][0-9]+ ]]; then
+    echo "No SxxEyy in the file name: $file" >&2
+    exit 1
+  fi
+  seasons+=("$(printf 'Season %02d' "$((10#${BASH_REMATCH[1]}))")")
+done
+
+# The public key selects the matching private key from KeePassXC's SSH agent
+# (which must be unlocked); IdentitiesOnly stops SSH offering every agent key.
+key="$(dirname "$(realpath "$0")")/ansible/secrets/deploy_key.pub"
+i=0
+for file in "$@"; do
+  dir="/media/tv/$show/${seasons[i++]}"
+  ssh -o IdentitiesOnly=yes -i "$key" root@192.168.1.201 "mkdir -p $(printf '%q' "$dir")"
+  rsync -av --partial --progress -e "ssh -o IdentitiesOnly=yes -i $key" \
+    "$(realpath -s "$file")" "root@192.168.1.201:$dir/"
+done
