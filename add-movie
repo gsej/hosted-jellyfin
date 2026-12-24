@@ -6,5 +6,11 @@ name="$(basename "${file%.*}")"
 # The public key selects the matching private key from KeePassXC's SSH agent
 # (which must be unlocked); IdentitiesOnly stops SSH offering every agent key.
 key="$(dirname "$(realpath "$0")")/ansible/secrets/deploy_key.pub"
+# Without the key in the agent, SSH tries the .pub file as a private key and
+# gives a misleading "permissions are too open" error, so check first.
+if ! grep -qF "$(cut -d' ' -f2 "$key")" <<<"$(ssh-add -L 2>/dev/null)"; then
+  echo "Jellyfin key not in the SSH agent: unlock KeePassXC and retry" >&2
+  exit 1
+fi
 ssh -o IdentitiesOnly=yes -i "$key" root@192.168.1.201 mkdir -p "\"/media/movies/$name\""
 rsync -av --partial --progress -e "ssh -o IdentitiesOnly=yes -i $key" "$file" "root@192.168.1.201:/media/movies/$name/"
